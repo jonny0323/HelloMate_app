@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "170544936556",
+    "project_id": "hellomate-db750",
+    "storage_bucket": "hellomate-db750.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:170544936556:android:b3f28b09498b3f24408a49",
+        "android_client_info": {
+          "package_name": "com.example.hellomate_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCu6dV2Th2HoTRLDr6orO5A_2GETqJmZ3I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

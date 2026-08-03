@@ -8,6 +8,8 @@ class AppColors {
   static const Color primaryDark = Color(0xFF1F5C45); // 헤더, 진한 버튼
   static const Color primary = Color(0xFF1E7A5A); // 기본 버튼 그린
   static const Color primaryLight = Color(0xFF6FBE9C); // 민트 아이콘/로고
+  static const Color logoMark = Color(0xFF3AC6A0); // 브랜드 아이콘 그린
+  static const Color logoWordmark = Color(0xFF15202B); // "HelloMate" 워드마크 네이비
   static const Color mintBg = Color(0xFFE3F3EC); // 연한 민트 배경 (클럽소개 박스 등)
   static const Color mintBgStrong = Color(0xFFD3ECE1);
 

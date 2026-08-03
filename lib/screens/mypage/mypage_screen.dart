@@ -1,71 +1,169 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../models/auth_store.dart';
 import '../../widgets/common_widgets.dart';
+import '../auth/login_screen.dart';
+import '../auth/verification/student_verification_home_screen.dart';
+import 'edit_profile_screen.dart';
+import 'reset_password/reset_password_email_screen.dart';
+import 'my_posts_screen.dart';
+import 'my_comments_screen.dart';
 
-/// 참고로 주신 스크린샷에는 '마이페이지' 화면 디자인이 포함되어 있지 않아,
-/// 하단 탭 구조를 완성하기 위해 다른 화면들과 톤을 맞춰 간단히 구성했습니다.
-class MyPageScreen extends StatelessWidget {
+class MyPageScreen extends StatefulWidget {
   const MyPageScreen({super.key});
 
   @override
+  State<MyPageScreen> createState() => _MyPageScreenState();
+}
+
+class _MyPageScreenState extends State<MyPageScreen> {
+  AuthAccount get _account => AuthStore.currentAccount!;
+
+  void _logout() {
+    AuthStore.currentAccount = null;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final verified = _account.verification == VerificationStatus.verified;
     return Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
             const HelloMateTopBar(),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: AppColors.mintBg, borderRadius: BorderRadius.circular(16)),
-              child: Row(
-                children: [
-                  const CircleAvatar(radius: 28, backgroundColor: Colors.white, child: Icon(Icons.person_rounded, size: 30, color: AppColors.primaryDark)),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Ji-won Kim', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                        SizedBox(height: 3),
-                        Text('국제교류처 국제 홍보대사', style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary)),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
-                ],
-              ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const CircleAvatar(
+                  radius: 26,
+                  backgroundColor: AppColors.scaffoldGrey,
+                  child: Icon(Icons.person_outline_rounded, size: 28, color: AppColors.textTertiary),
+                ),
+                const SizedBox(width: 14),
+                Text(_account.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              ],
             ),
             const SizedBox(height: 24),
-            const Text('내 활동', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            _menuTile(Icons.groups_outlined, '가입한 클럽'),
-            _menuTile(Icons.forum_outlined, '작성한 게시글'),
-            _menuTile(Icons.bookmark_border_rounded, '스크랩한 정보글'),
-            const SizedBox(height: 24),
-            const Text('설정', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            _menuTile(Icons.notifications_none_rounded, '알림 설정'),
-            _menuTile(Icons.language_rounded, '언어 설정'),
-            _menuTile(Icons.logout_rounded, '로그아웃'),
+            _SectionDivider(
+              title: '계정 관리',
+              children: [
+                _MenuRow(
+                  label: '내 정보 수정',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => EditProfileScreen(account: _account)),
+                  ),
+                ),
+                _MenuRow(
+                  label: '이메일 인증',
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: verified ? AppColors.badgeGreen : AppColors.chipGrey,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      verified ? '학생 인증됨' : '미인증',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: verified ? AppColors.badgeGreenText : AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  onTap: verified
+                      ? null
+                      : () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => StudentVerificationHomeScreen(account: _account)),
+                          ),
+                ),
+                _MenuRow(
+                  label: '비밀번호 재설정',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => ResetPasswordEmailScreen(account: _account)),
+                  ),
+                ),
+              ],
+            ),
+            _SectionDivider(
+              title: '커뮤니티',
+              children: [
+                _MenuRow(
+                  label: '내가 작성한 글',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MyPostsScreen()),
+                  ),
+                ),
+                _MenuRow(
+                  label: '내가 작성한 댓글',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MyCommentsScreen()),
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.only(top: 20),
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+              child: InkWell(
+                onTap: _logout,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 6),
+                  child: Text('로그아웃', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFFE0523F))),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _menuTile(IconData icon, String label) {
+class _SectionDivider extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const _SectionDivider({required this.title, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
-      child: Row(
+      padding: const EdgeInsets.only(top: 20, bottom: 12),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: AppColors.textSecondary),
-          const SizedBox(width: 14),
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600))),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary, size: 20),
+          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textTertiary)),
+          const SizedBox(height: 4),
+          ...children,
         ],
+      ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  final String label;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  const _MenuRow({required this.label, this.trailing, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+            if (trailing != null) trailing!,
+          ],
+        ),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/app_theme.dart';
 
 /// 각 탭 최상단에 쓰이는 진한 그린 타이틀 바 (예: "클럽", "공지사항", "정보")
@@ -43,23 +44,10 @@ class HelloMateTopBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: const Center(
-                  child: Text(
-                    'H',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
+              SvgPicture.asset(
+                'assets/images/hellomate_mark.svg',
+                width: 26,
+                height: 24,
               ),
               const SizedBox(width: 8),
               const Text(
@@ -67,7 +55,7 @@ class HelloMateTopBar extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF15202B),
+                  color: AppColors.logoWordmark,
                 ),
               ),
             ],
